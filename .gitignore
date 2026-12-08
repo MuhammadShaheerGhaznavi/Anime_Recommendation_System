@@ -13,3 +13,9 @@ misc.txt
 !README.md
 !api.py
 !migrate_to_redis.py
+!docker-compose.yml
+!Dockerfile.api
+!Dockerfile.frontend
+!requirements-api.txt
+!requirements-frontend.txt
+!.dockerignore

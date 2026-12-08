@@ -1,10 +1,9 @@
-import pickle
+import os
+
 import streamlit as st
 import requests
 
-# pickle imports katao
-# use fast api endpoints for data retrieval
-API_BASE_URL = 'http://localhost:8000'
+API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 st.set_page_config(page_title='Anime Recommendation System', layout='wide')
 st.header('Anime Recommendation System')
 

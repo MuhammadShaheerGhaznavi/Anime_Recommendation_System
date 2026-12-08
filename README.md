@@ -1,45 +1,53 @@
-# 🎌 Anime Recommendation System
+# Anime Recommendation System
 
-A clean, responsive anime recommendation web app built with **Streamlit** and Python. It suggests new shows based on content similarity and lets users fine-tune their results using a custom filters menu. Users can click any recommended anime to open a detailed pop-up complete with a synopsis, MyAnimeList (MAL) score, official links, and an image gallery.
+Content-based recommendations over **12,955** titles. A Streamlit UI talks to a FastAPI service that runs FAISS vector search and caches results in Redis.
 
----
+## Architecture
 
-## ✨ Features
+```
+Streamlit (port 8501)  →  FastAPI (port 8000)  →  Redis + FAISS index
+```
 
-* **Instant Recommendations**: Pick an anime from the dropdown menu to immediately see highly relevant recommendations.
-* **Custom Filters**: Adjust your results on the fly using a dedicated settings menu:
-  * Control exactly how many recommendations to display.
-  * Filter out low-rated shows by setting a minimum MAL score.
-  * Hide same-franchise sequels so your results don't get flooded with multiple seasons of the same show.
-* **Rich Details Pop-up**: Click any recommendation to view its full synopsis, score, official trailer link, and a gallery of images.
+- **FastAPI** (`api.py`): async recommendation API, FAISS cosine search, Redis cache
+- **Redis**: O(1) lookups for titles, metadata, and cached recommendation lists
+- **Streamlit** (`app.py`): search UI, filters, and detail dialogs
 
----
+## Run with Docker Compose
 
-## Running the app (locally):
+```bash
+docker compose up --build
+```
 
-### Software Requirements:
-Needs streamlit library to run the application
+Then open:
 
-### Obtaining .pkl files:
-Run `JupyterCode.ipynb` to get anime_list.pkl and similarity_pkl - containing the list of animes and the similarity scores
-Then `script.py` to store the anime details and posters - this script takes several hours to run. Can alternatively just run `app_live_fetch.py` **
-### Finally
+- App: http://localhost:8501
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
 
-run the following command in your terminal `streamlit run app.py` (use app_live_fetch.py **)
+Stop with `docker compose down`. Redis data persists in a named volume; to reload titles run:
 
-** it doesnot have all the features and is much slower than the newer `app.py`
----
+```bash
+FORCE_MIGRATE=1 docker compose run --rm migrate
+```
 
-## 🛠️ How It Works (Under the Hood)
+On Windows PowerShell:
 
-### 1. Data Preparation:
-Used the following Kaggle Dataset (https://www.kaggle.com/datasets/hernan4444/anime-recommendation-database-2020?) Which contains  ~ 17,000 animes scraped from MAL, uptil 2020. 
-Then used JupyterCode.ipynb to clean the dataset and used it to create anime_list.pkl and similarity.pkl - containing the list of animes and the similarity scores of each anime with every other anime (using Bag of Words vectorization and cosine similarity)
+```powershell
+$env:FORCE_MIGRATE=1; docker compose run --rm migrate
+```
 
-### 2. Storing Anime Details:
-Used scipt.py to iterate through the animes in anime_list.pkl and invoke jikan api requests to fetch that particular anime details and poster urls; I then stored this data into anime_details.pkl and anime_gallery.pkl respectively. This makes the web app much more responsive compared to live fetching the details from jikan api during runtime (which I was previous doing). 
+## Local run (without Docker)
 
-### 3. Smart Caching
-Loading dataframes and large similarity matrices from local disk on every button click slows things down. To keep the app fast and snappy, I used Streamlit's built-in decorators:
-* `@st.cache_resource` handles loading the heavy model data (`anime_list.pkl`, `similarity.pkl`, etc) just once on startup.
-* `@st.cache_data` caches the recommendation calculations so looking up the same anime twice is instantaneous.
+1. Start Redis on `localhost:6379`
+2. `pip install -r requirements-api.txt -r requirements-frontend.txt`
+3. `python migrate_to_redis.py`
+4. `uvicorn api:app --reload --port 8000`
+5. `streamlit run app.py`
+
+## Latency check
+
+With the stack up:
+
+```bash
+python benchmark.py
+```
