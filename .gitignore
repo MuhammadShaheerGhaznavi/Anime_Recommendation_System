@@ -1,14 +1,9 @@
 *
 .gitignore
 !app.py
-anime_list.pkl
-similarity.pkl
-anime_details.pkl
-anime_gallery.pkl
-eval.ipynb
 !script.py
 !JupyterCode.ipynb
-misc.txt
+!faiss.ipynb
 !app_live_fetch.py
 !README.md
 !api.py
@@ -19,3 +14,7 @@ misc.txt
 !requirements-api.txt
 !requirements-frontend.txt
 !.dockerignore
+!animes.pkl
+!anime_vector.index
+!anime_details.pkl
+!anime_gallery.pkl
